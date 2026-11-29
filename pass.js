@@ -18,6 +18,17 @@
   }
   async function syncAccountSubscription(){
     try {
+      const id=window.FOREVYE_ID;
+      if(id){
+        await id.ready;
+        if(id.isAuthenticated()){
+          const rows=await id.subscriptionState(true), a=rows.filter(x=>x.app==='zamanlayici'&&x.active&&Number(x.expires_at)*1000>Date.now());
+          const rank={free:0,plus:1,premium:2};
+          a.sort((u,v)=>(rank[v.tier]||0)-(rank[u.tier]||0)||v.expires_at-u.expires_at);
+          accountPlan=a[0]?a[0].tier:'free'; accountExp=a[0]?Number(a[0].expires_at)*1000:0;
+          emit(); return;
+        }
+      }
       await window.KR?.ready?.();
       const pair=window.KR?.creds?.(); if(!pair) return;
       const r=await fetch('https://mikroklimakontrolmerkezi.forevye.workers.dev/api/subscriptions/state',{
